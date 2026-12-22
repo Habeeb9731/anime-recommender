@@ -311,3 +311,16 @@ def test_manual_first_step_can_go_back_to_the_choice(start):
 def test_dataset_text_is_escaped(app):
     assert "Delta &lt;b&gt;Show&lt;/b&gt;" in page(app)
     assert "<b>Show</b>" not in page(app)
+
+
+def test_home_entrance_plays_once_after_ai_onboarding(bundle, monkeypatch):
+    monkeypatch.setenv("ANIMEREC_DEMO_DIR", str(bundle))
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["p"] = token(l=["Alpha"], d=[], g=[], a=[], f="Both", e="Any time")
+    at.query_params["hi"] = "1"
+    at.run()
+    assert 'class="hero intro"' in page(at) and "hi" not in at.query_params
+    refresh = AppTest.from_file(APP, default_timeout=30)
+    refresh.query_params["p"] = at.query_params["p"]
+    refresh.run()
+    assert '<div class="hero">' in page(refresh)

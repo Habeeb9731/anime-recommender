@@ -222,7 +222,7 @@
     const n = titles.length;
     store.set(sessionStorage, 'ask-applied', note || (n ? `Added ${n} title${n === 1 ? '' : 's'} to your picks. Here’s your new top 10.` : 'Done. Your recommendations are updated.'));
     store.set(sessionStorage, 'ask-greeted', '1');
-    location.assign(`${location.pathname}?p=${token}`);
+    location.assign(`${location.pathname}?p=${token}${fresh ? '&hi=1' : ''}`); // hi=1: play the home entrance once
   }
 
   // --- Chat ---

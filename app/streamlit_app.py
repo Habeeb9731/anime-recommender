@@ -259,9 +259,23 @@ b, strong { font-weight: 500 !important; }
 .hero.intro .inner > .eyebrow { animation-delay: .55s; } .hero.intro .inner > h2 { animation-delay: .67s; } .hero.intro .inner > .meta { animation-delay: .79s; }
 .hero.intro .inner > .why { animation-delay: .89s; } .hero.intro .inner > .syn { animation-delay: .99s; } .hero.intro .inner > .go { animation-delay: 1.09s; }
 .stApp:has(.hero.intro) .st-key-love { animation: hero-pop .7s 1.17s cubic-bezier(.2,.9,.3,1.15) both; }
-.stApp:has(.hero.intro) .st-key-rows { animation: hero-pop .8s 1.25s cubic-bezier(.2,.8,.25,1) both; }
+.stApp:has(.hero.intro) .row-title { animation: hero-pop .6s 1.3s cubic-bezier(.2,.9,.3,1.15) backwards; }
+/* The posters are dealt into each row one after another, with a little spin and bounce. */
+@keyframes tile-deal { 0% { opacity: 0; transform: translate(-60px, 70px) rotate(-12deg) scale(.7); } 60% { opacity: 1; } }
+.stApp:has(.hero.intro) .tile { --k: 9; animation: tile-deal .7s cubic-bezier(.34,1.5,.64,1) backwards; animation-delay: calc(1.45s + var(--k) * 75ms); }
+.stApp:has(.hero.intro) .tile:nth-child(1) { --k: 0; }
+.stApp:has(.hero.intro) .tile:nth-child(2) { --k: 1; }
+.stApp:has(.hero.intro) .tile:nth-child(3) { --k: 2; }
+.stApp:has(.hero.intro) .tile:nth-child(4) { --k: 3; }
+.stApp:has(.hero.intro) .tile:nth-child(5) { --k: 4; }
+.stApp:has(.hero.intro) .tile:nth-child(6) { --k: 5; }
+.stApp:has(.hero.intro) .tile:nth-child(7) { --k: 6; }
+.stApp:has(.hero.intro) .tile:nth-child(8) { --k: 7; }
+.stApp:has(.hero.intro) .tile:nth-child(9) { --k: 8; }
+/* Hold the whole entrance on its first frame while the intro video still covers the page. */
+body:has(#brand-intro:not(.done)) :is(.hero.intro .sharp, .hero.intro .blur, .hero.intro .inner > *, .st-key-love, .st-key-siderail, .row-title, .tile) { animation-play-state: paused !important; }
 .stApp:has(.hero.intro) .st-key-siderail { animation: hero-pop .6s .9s ease both; }
-@media (prefers-reduced-motion: reduce) { .hero.intro *, .stApp:has(.hero.intro) .st-key-love, .stApp:has(.hero.intro) .st-key-rows, .stApp:has(.hero.intro) .st-key-siderail { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .hero.intro *, .stApp:has(.hero.intro) :is(.st-key-love, .st-key-siderail, .row-title, .tile) { animation: none !important; } }
 @keyframes modal-in { from { opacity: 0; transform: translateY(26px) scale(.95); } to { opacity: 1; transform: none; } }
 @keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
 .modal { display: none; position: fixed; inset: 0; z-index: 9000; align-items: center; justify-content: center; padding: 1rem; }
@@ -839,7 +853,12 @@ if not result.items:
     st.info(result.message)
 else:
     top = result.items[0]
-    st.markdown(f'<div class="herorail">{hero(top, f"{label} · #1", intro=st.session_state.pop("hero_intro", False))}</div>', unsafe_allow_html=True)
+    # The entrance plays once, right after onboarding: step by step sets hero_intro, and the AI onboarding reloads
+    # the page with hi=1, which is dropped at once so a refresh does not replay it.
+    intro = st.session_state.pop("hero_intro", False) or st.query_params.get("hi") == "1"
+    if "hi" in st.query_params:
+        del st.query_params["hi"]
+    st.markdown(f'<div class="herorail">{hero(top, f"{label} · #1", intro=intro)}</div>', unsafe_allow_html=True)
     with st.container(key="love"):
         st.button("♡ Love this", key="love_top", on_click=add_favorite, args=(top.title,), use_container_width=True)
     with st.container(key="rows"):
