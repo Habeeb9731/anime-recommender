@@ -41,7 +41,7 @@ st.set_page_config(page_title="AnimeRec", page_icon=str(FAVICON) if FAVICON.exis
 st.markdown(
     """
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap");
 body *:not([data-testid="stIconMaterial"]):not([role="img"]) { font-family: "Inter", system-ui, sans-serif !important; }
 b, strong { font-weight: 500 !important; }
 :root { --rail: 76px; --left: calc(var(--rail) + 1.6rem); --gap: .55rem; }
@@ -283,28 +283,73 @@ b, strong { font-weight: 500 !important; }
 .modal .out { position: sticky; bottom: 1rem; z-index: 4; display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 1.6rem; border-radius: 999px; background: #fff; color: #000 !important; text-decoration: none !important; font-size: .95rem; font-weight: 500; }
 @media (max-width: 640px) { .modal { padding: 0; align-items: flex-end; } .modal .sheet { max-height: 92vh; border-radius: 22px 22px 0 0; } .modal .art { height: 190px; } .modal .body { padding: 0 1.1rem 1.3rem; } }
 @media (max-width: 380px) { .st-key-siderail { --cell: 30px; --cgap: 3px; padding: 0 6px; height: 46px; } .st-key-siderail button p, .st-key-siderail button span { font-size: 1.1rem !important; } }
-.st-key-ob_modes { max-width: 760px; margin: 1.8rem auto .4rem; padding: 0 1.2rem; }
-.st-key-ob_modes [data-testid="stHorizontalBlock"] { gap: 1rem; }
-.st-key-ob_modes [data-testid="stColumn"] { position: relative; animation: ob-rise .5s .15s cubic-bezier(.2,.8,.2,1) both; }
-.st-key-ob_modes [data-testid="stColumn"]:nth-child(2) { animation-delay: .22s; }
-.st-key-ob_modes [data-testid="stColumn"] div:not(.ob-mode) { position: static !important; }
-.ob-mode { display: flex; flex-direction: column; gap: .45rem; min-height: 190px; padding: 1.5rem 1.4rem; border: 1px solid rgba(255,255,255,.16); border-radius: 22px; background: rgba(18,18,18,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
-.ob-mode.is-ai { background: radial-gradient(120% 80% at 100% 0%, rgba(229,9,20,.28), transparent 60%), rgba(18,18,18,.72); }
-.st-key-ob_modes [data-testid="stColumn"]:hover .ob-mode { transform: translateY(-4px); border-color: rgba(255,255,255,.42); }
-.ob-mode-icon { width: 30px; height: 30px; margin-bottom: .4rem; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.ob-mode b { color: #fff; font-size: 1.2rem; font-weight: 500 !important; display: flex; align-items: center; gap: .55rem; }
-.ob-mode > span:last-child { color: rgba(255,255,255,.7); font-size: .92rem; line-height: 1.45; }
-.ob-tag { font-size: .68rem; font-weight: 500; color: #000; background: #fff; border-radius: 999px; padding: .12rem .5rem; }
-.st-key-ob_modes button { position: static !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden; opacity: 0; }
-.st-key-ob_modes button::before { content: ""; position: absolute; inset: 0; z-index: 3; cursor: pointer; }
-.st-key-ob_modes button:focus-visible::before { outline: 2px solid #fff; outline-offset: 2px; border-radius: 22px; }
-@media (max-width: 640px) { .st-key-ob_modes [data-testid="stHorizontalBlock"] { flex-direction: column; } .ob-mode { min-height: 0; } }
-.stApp:has(.ob-head.is-ai)::before { background-image: radial-gradient(70% 45% at 50% 108%, rgba(229,9,20,.5), rgba(120,0,8,.2) 45%, transparent 75%), linear-gradient(180deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.78) 30%, rgba(0,0,0,.82) 65%, rgba(0,0,0,.94) 100%), linear-gradient(rgba(150,0,10,.42), rgba(150,0,10,.42)), var(--ai-bg, none); background-size: cover; background-position: center; background-blend-mode: normal, normal, multiply, normal; filter: saturate(.85); animation: ob-drift 30s ease-in-out infinite alternate; inset: -6%; }
-.ob-head.is-ai { padding-top: 4.5rem; }
-.ob-head.is-ai .ob-brand { margin-bottom: 2.6rem; }
-.ob-head.is-ai .ai-hi { color: rgba(255,255,255,.42); font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 500; letter-spacing: -.02em; margin: 0 0 .1rem; animation: ob-rise .6s .08s cubic-bezier(.2,.8,.2,1) both; }
-.ob-head.is-ai h1 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); margin-bottom: .8rem; }
-.ob-head.is-ai p:last-child { color: rgba(255,255,255,.5); font-size: .92rem; line-height: 1.5; }
+.stApp:has(.ob-head.is-start)::before { background-image: radial-gradient(60% 50% at 50% 45%, rgba(0,0,0,.55), rgba(0,0,0,.92)), linear-gradient(rgba(0,0,0,.8), rgba(0,0,0,.9)), var(--ob-bg); filter: blur(3px); }
+.st-key-ob_start { width: 100%; max-width: 1100px; margin: 0 auto; padding: max(6vh, 2rem) 1rem 2rem !important; gap: 0 !important; overflow: hidden; }
+.ob-head.is-start { padding: 0; max-width: none; }
+.ob-head.is-start .ob-brand { margin-bottom: 2rem; }
+.ob-head.is-start .ob-brand img { width: 40px; height: 40px; }
+.ob-fan { position: relative; height: 330px; margin: 0 auto 2.6rem; }
+.ob-fan i { position: absolute; left: 50%; top: 0; width: 210px; aspect-ratio: 2 / 3; margin-left: -105px; border-radius: 18px; background: #1b1b1f center / cover; border: 2px solid rgba(255,255,255,.22); box-shadow: 0 28px 60px rgba(0,0,0,.7); transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s ease, width .5s ease, margin .5s ease; }
+.ob-fan i.p2 { z-index: 3; }
+.ob-fan i.p1, .ob-fan i.p3 { z-index: 2; }
+.ob-fan i.p1 { transform: translate(-205px, 34px) rotate(-8deg) scale(.86); } .ob-fan i.p3 { transform: translate(205px, 34px) rotate(8deg) scale(.86); }
+.ob-fan i.p0 { transform: translate(-370px, 78px) rotate(-14deg) scale(.66); opacity: .45; } .ob-fan i.p4 { transform: translate(370px, 78px) rotate(14deg) scale(.66); opacity: .45; }
+.ob-head.is-start h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); font-weight: 300; letter-spacing: -.01em; line-height: 1.15; margin: 0 0 1.6rem; }
+.ob-head.is-start p { color: rgba(255,255,255,.6); font-size: .95rem; line-height: 1.5; max-width: 460px; margin: -.8rem auto 1.4rem; }
+.st-key-ob_mode_ai, .st-key-ob_mode_manual { display: flex; justify-content: center; width: 100% !important; }
+.st-key-ob_mode_ai .stButton, .st-key-ob_mode_manual .stButton { display: flex; justify-content: center; }
+.st-key-ob_mode_ai button { width: auto !important; height: 50px; min-height: 0; padding: 0 6px 0 30px !important; gap: 18px; border-radius: 999px !important; background: #fff !important; border: 0 !important; color: #000 !important; transition: transform .15s ease; }
+.st-key-ob_mode_ai button::after { content: ""; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat; transition: transform .2s ease; }
+.st-key-ob_mode_ai button:hover { transform: translateY(-1px); }
+.st-key-ob_mode_ai button:hover::after { transform: translateX(2px); }
+.st-key-ob_mode_ai button p { font-size: .95rem; font-weight: 500 !important; }
+.st-key-ob_mode_manual button { width: auto !important; height: 40px; min-height: 0; background: transparent !important; border: 0 !important; color: rgba(255,255,255,.72) !important; margin-top: .5rem; }
+.st-key-ob_mode_manual button p { font-size: .88rem; font-weight: 400 !important; }
+.st-key-ob_mode_manual button:hover { color: #fff !important; }
+.st-key-ob_mode_manual button:hover p { text-decoration: underline; text-underline-offset: 3px; }
+.st-key-ob_start button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ob-head.is-start.is-ai .ob-fan { height: 230px; margin-bottom: 2rem; }
+.ob-head.is-start.is-ai .ob-fan i { width: 140px; margin-left: -70px; }
+.ob-head.is-start.is-ai .ob-fan i.p1 { transform: translate(-138px, 22px) rotate(-8deg) scale(.86); } .ob-head.is-start.is-ai .ob-fan i.p3 { transform: translate(138px, 22px) rotate(8deg) scale(.86); }
+.ob-head.is-start.is-ai .ob-fan i.p0 { transform: translate(-250px, 52px) rotate(-14deg) scale(.66); } .ob-head.is-start.is-ai .ob-fan i.p4 { transform: translate(250px, 52px) rotate(14deg) scale(.66); }
+.st-key-ob_start .ai-ob-mount { max-width: 600px; margin: 0 auto .2rem; padding: 0; }
+.st-key-ob_start .aiob { gap: 12px; }
+.st-key-ob_start .aiob-strip { display: none; }
+.st-key-ob_start .aiob-box { padding: 0; background: none; box-shadow: none; border: 0; }
+.st-key-ob_start .aiob-inner { border-radius: 24px; padding: 14px 12px 10px 18px; border-color: rgba(255,255,255,.16); background: rgba(10,10,12,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.st-key-ob_start .aiob-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.st-key-ob_start .aiob-examples button { flex-direction: row; padding: .45rem .85rem; border-radius: 999px; background: rgba(255,255,255,.07); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.st-key-ob_start .aiob-examples button:hover { transform: none; }
+.st-key-ob_start .aiob-examples b { font-size: .8rem; gap: 6px; }
+.st-key-ob_start .aiob-examples b svg { width: 14px; height: 14px; }
+.st-key-ob_start .aiob-examples span { display: none; }
+@media (max-width: 640px) {
+  .ob-fan { height: 250px; margin-bottom: 2rem; }
+  .ob-fan i { width: 150px; margin-left: -75px; }
+  .ob-fan i.p1 { transform: translate(-112px, 26px) rotate(-8deg) scale(.82); } .ob-fan i.p3 { transform: translate(112px, 26px) rotate(8deg) scale(.82); }
+  .ob-fan i.p0, .ob-fan i.p4 { opacity: 0; }
+  .ob-head.is-start.is-ai .ob-fan { height: 170px; }
+  .ob-head.is-start.is-ai .ob-fan i { width: 104px; margin-left: -52px; }
+  .ob-head.is-start.is-ai .ob-fan i.p1 { transform: translate(-80px, 18px) rotate(-8deg) scale(.82); } .ob-head.is-start.is-ai .ob-fan i.p3 { transform: translate(80px, 18px) rotate(8deg) scale(.82); }
+}
+/* Entrance: the posters rise together as one neat stack, hold for a beat, then fan out to their places. The last
+   keyframe is left out, so each card springs to the transform its own class (and screen size) gives it. */
+@keyframes ob-stack { 0% { transform: translateY(140px) rotate(var(--sr, 0deg)) scale(.8); opacity: 0; } 30% { transform: translateY(0) rotate(var(--sr, 0deg)) scale(.92); opacity: 1; animation-timing-function: linear; } 52% { transform: translateY(-6px) rotate(var(--sr, 0deg)) scale(.92); opacity: 1; animation-timing-function: cubic-bezier(.34,1.5,.64,1); } }
+@keyframes ob-pop-in { 0% { opacity: 0; transform: scale(.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+.ob-head.is-start .ob-brand { animation: ob-pop-in .5s cubic-bezier(.2,.9,.3,1.3) both; }
+.ob-fan { perspective: 1200px; }
+.ob-fan i { transition: transform .5s cubic-bezier(.2,.8,.2,1), translate .25s cubic-bezier(.3,1.5,.5,1), opacity .5s ease, width .5s ease, margin .5s ease; }
+.ob-fan i { animation: ob-stack 1.5s .1s cubic-bezier(.2,.8,.2,1) backwards; }
+/* Hold the entrance on its first frame while the intro video (deploy/brand_static.py) still covers the page. */
+body:has(#brand-intro:not(.done)) :is(.ob-head.is-start .ob-brand, .ob-fan i, .ob-head.is-start h1, .ob-head.is-start p, .st-key-ob_mode_ai button, .st-key-ob_mode_manual button, .st-key-ob_start .ai-ob-mount) { animation-play-state: paused !important; }
+.ob-fan i.p0 { --sr: -5deg; } .ob-fan i.p1 { --sr: -2.5deg; } .ob-fan i.p3 { --sr: 2.5deg; } .ob-fan i.p4 { --sr: 5deg; }
+.ob-fan i:hover { translate: 0 -12px; }
+.ob-head.is-start h1 { animation: ob-rise .6s 1.15s cubic-bezier(.2,.8,.2,1) both; }
+.ob-head.is-start p { animation: ob-rise .6s 1.25s cubic-bezier(.2,.8,.2,1) both; }
+.st-key-ob_mode_ai button { animation: ob-pop-in .55s 1.35s cubic-bezier(.2,.9,.3,1.3) backwards; }
+.st-key-ob_mode_manual button { animation: ob-rise .5s 1.5s ease both; }
+.st-key-ob_start .ai-ob-mount { animation: ob-rise .6s 1.3s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .ob-fan i, .st-key-ob_start, .st-key-ob_start * { animation: none !important; transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { </style>
 """,
     unsafe_allow_html=True,
@@ -637,54 +682,26 @@ def ob_storage_script() -> None:
         )
 
 
-OB_ICON_AI = '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'
-OB_ICON_MANUAL = '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'
-
-
-def render_ob_start() -> None:
-    """First screen: describe your taste to the AI, or answer the questions step by step."""
-    st.markdown(
-        f'<div class="ob-head"><div class="ob-brand">{logo_img()}AnimeRec</div>'
-        "<h1>How do you want to start?</h1><p>Two ways to tell us your taste. Both take under a minute.</p></div>",
-        unsafe_allow_html=True,
-    )
-    cards = [
-        ("ai", OB_ICON_AI, "Describe it", "Tell our AI what you love in your own words: shows, genres, the mood you're in.", "Fastest"),
-        ("manual", OB_ICON_MANUAL, "Step by step", "Pick genres and titles you've loved from posters, one short question at a time.", ""),
-    ]
-    with st.container(key="ob_modes"):
-        cols = st.columns(2)
-        for col, (mode, icon, title, text, tag) in zip(cols, cards):
-            badge = f'<span class="ob-tag">{tag}</span>' if tag else ""
-            col.markdown(
-                f'<div class="ob-mode{" is-ai" if mode == "ai" else ""}"><svg class="ob-mode-icon" viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>'
-                f"<b>{title}{badge}</b><span>{text}</span></div>",
-                unsafe_allow_html=True,
-            )
-            col.button(title, key=f"ob_mode_{mode}", on_click=ob_set_mode, args=(mode,), use_container_width=True)
-
-
-def ai_background() -> None:
-    """Anime collage behind the AI onboarding, under a black and red overlay."""
-    path = ROOT / "app" / "assets" / "ai_bg.jpg"
-    if path.exists():
-        data = base64.b64encode(path.read_bytes()).decode()
-        st.markdown(f"<style>:root {{ --ai-bg: url('data:image/jpeg;base64,{data}'); }}</style>", unsafe_allow_html=True)
-
-
-def render_ob_ai() -> None:
-    """AI onboarding. The text box, the call to /api/ask and the result are drawn by app/assets/ask/ask.js in the
-    visitor's own browser, so its per-visitor limits apply; this only lays out the screen."""
-    ai_background()
-    st.markdown(
-        f'<div class="ob-head is-ai"><div class="ob-brand">{logo_img()}AnimeRec</div>'
-        '<p class="ai-hi">Hi there</p><h1>What are you in the mood for?</h1>'
-        "<p>Tell me shows you loved, genres you like or skip, the vibe you're after.<br>I'll find your picks from 10,720 titles.</p></div>"
-        '<div class="ai-ob-mount"></div>',
-        unsafe_allow_html=True,
-    )
-    with st.container(key="ob_actions"):
-        st.columns(1)[0].button("Back", key="ob_back", on_click=ob_set_mode, args=(None,))
+def render_ob_start(model: DemoRecommender, ai: bool = False) -> None:
+    """First screen: a fan of popular posters over the dark collage. "Describe it" swaps the button for a text box in
+    place; the box, the call to /api/ask and the result are drawn by app/assets/ask/ask.js in the visitor's browser."""
+    fan = ""
+    for k, i in enumerate(title_pool(model, [], n=5)):
+        raw = model.covers[i] if SHOW_COVERS else None
+        art = f" style=\"background-image: url('{html.escape(large(raw), quote=True)}')\"" if raw and raw.startswith(COVER_PREFIX) else ""
+        fan += f'<i class="p{(1, 3, 2, 0, 4)[k]}"{art}></i>'  # most popular in the centre
+    title = "What are you in the mood for?" if ai else "How do you want to start?"
+    sub = "<p>Shows you loved, genres you like or skip, the vibe you're after.</p>" if ai else ""
+    with st.container(key="ob_start"):
+        st.markdown(
+            f'<div class="ob-head is-start{" is-ai" if ai else ""}"><div class="ob-brand">{logo_img()}</div>'
+            f'<div class="ob-fan" aria-hidden="true">{fan}</div><h1>{title}</h1>{sub}</div>'
+            + ('<div class="ai-ob-mount"></div>' if ai else ""),
+            unsafe_allow_html=True,
+        )
+        if not ai:
+            st.button("Describe it", key="ob_mode_ai", on_click=ob_set_mode, args=("ai",))
+        st.button("or pick step by step", key="ob_mode_manual", on_click=ob_set_mode, args=("manual",))
 
 
 def render_onboarding(model: DemoRecommender, options: list[str]) -> None:
@@ -692,10 +709,7 @@ def render_onboarding(model: DemoRecommender, options: list[str]) -> None:
     onboarding_background()
     mode = ss.get("ob_mode")
     if mode != "manual":
-        if mode == "ai":
-            render_ob_ai()
-        else:
-            render_ob_start()
+        render_ob_start(model, ai=mode == "ai")
         ob_storage_script()
         return
     step = int(ss.get("ob_step", 0))

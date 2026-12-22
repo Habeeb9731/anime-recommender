@@ -453,6 +453,7 @@
       ex.append(b);
     }
     area.addEventListener('input', () => { count.textContent = `${area.value.length} / 300`; });
+    area.focus({ preventScroll: true }); // the box only appears after a press on "Describe it"
     area.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); formEl.requestSubmit(); } });
     const note = text => { result.replaceChildren(Object.assign(document.createElement('p'), { className: 'aiob-note', textContent: text })); };
 
@@ -470,8 +471,8 @@
           body: JSON.stringify({ question: text, mode: 'onboard', context: {} }),
         });
         const data = await res.json().catch(() => ({}));
-        if (res.status === 429) throw new Error('The AI is resting for today to prevent abuse. Go back and answer step by step instead, it takes under a minute.');
-        if (!res.ok) throw new Error('Something went wrong on our side. Try again in a moment, or go back and answer step by step.');
+        if (res.status === 429) throw new Error('The AI is resting for today to prevent abuse. Pick step by step below instead, it takes under a minute.');
+        if (!res.ok) throw new Error('Something went wrong on our side. Try again in a moment, or pick step by step below.');
         if (!data.on_topic) throw new Error('Tell me about anime you like: shows you loved, genres, or the mood you’re after.');
         const s = data.settings || {};
         const picks = Array.isArray(data.picks) ? data.picks.filter(p => p && /^https:\/\/myanimelist\.net\//.test(p.url)) : [];
@@ -483,7 +484,7 @@
         apply(seeds, s, { fresh: true, note: 'Here’s your top 10. Ask me anytime for more picks.' });
       } catch (err) {
         loader.close();
-        note(err instanceof TypeError ? 'Something went wrong on our side. Try again in a moment, or go back and answer step by step.' : err.message);
+        note(err instanceof TypeError ? 'Something went wrong on our side. Try again in a moment, or pick step by step below.' : err.message);
         go.disabled = false;
       }
     });
@@ -494,21 +495,27 @@
   const REEL = [["Cowboy Bebop",1998,"TV",8.7,"4/19644"],["Spirited Away",2001,"Movie",8.8,"6/79597"],["Attack on Titan",2013,"TV",8.5,"10/47347"],["Your Name.",2016,"Movie",8.8,"5/87048"],["Fullmetal Alchemist: Brotherhood",2009,"TV",9,"1223/96541"],["One Punch Man",2015,"TV",8.5,"12/76049"],["Steins;Gate",2011,"TV",9,"5/73199"],["Hunter x Hunter",2011,"TV",9,"1337/99013"],["Mob Psycho 100",2016,"TV",8.4,"8/80356"],["Princess Mononoke",1997,"Movie",8.7,"7/75919"],["Toradora!",2008,"TV",8.1,"13/22128"],["Haikyu!!",2014,"TV",8.4,"7/76014"]]
     .map(([title, year, type, score, c]) => ({ title, year, type, score, cover: `https://cdn.myanimelist.net/images/anime/${c}.jpg` }));
   function juggle() {
-    const SLOTS = 9; // cards in the DOM: one centre, four each side (the outer ones sit off screen)
+    const SLOTS = 9; // cards in the DOM: one centre, four each side (the outer ones fade out at the edges)
     const el = document.createElement('div');
     el.className = 'aiob-loader';
     el.setAttribute('role', 'status');
-    el.innerHTML = `<div class="aiob-glow"></div><div class="aiob-reel"></div><p class="aiob-msg">Reading your taste</p><div class="aiob-bar"><i></i></div>`;
+    const logo = document.querySelector('.ob-brand img');
+    el.innerHTML = `<div class="aiob-reel"></div><p class="aiob-cap"></p><p class="aiob-msg">Reading your taste</p><div class="aiob-bar"><i></i></div>`;
+    if (logo) el.prepend(Object.assign(document.createElement('img'), { className: 'aiob-logo', src: logo.src, alt: '' }));
     document.body.append(el);
-    const reel = el.querySelector('.aiob-reel'), msg = el.querySelector('.aiob-msg');
+    const reel = el.querySelector('.aiob-reel'), msg = el.querySelector('.aiob-msg'), cap = el.querySelector('.aiob-cap');
     const fill = (card, p) => {
+      card._p = p;
       card.style.backgroundImage = p.cover ? `url("${p.cover.replace(/\.jpg$/, 'l.jpg')}")` : '';
-      card.innerHTML = '';
-      const score = Object.assign(document.createElement('span'), { className: 'aiob-score', textContent: p.score ? `${p.score.toFixed(1)} ★` : '' });
-      const foot = document.createElement('span');
-      foot.className = 'aiob-foot';
-      foot.append(Object.assign(document.createElement('b'), { textContent: p.title }), Object.assign(document.createElement('small'), { textContent: [p.year, p.type].filter(Boolean).join(' · ') }));
-      card.append(score, foot);
+    };
+    // The title under the centre poster: name, year · type · score.
+    const caption = () => {
+      const p = cards.find(c => c.dataset.slot === '0')?._p;
+      if (!p) return;
+      const b = Object.assign(document.createElement('b'), { textContent: p.title });
+      const rest = [p.year, p.type, p.score ? `${p.score.toFixed(1)} ★` : ''].filter(Boolean).join(' · ');
+      cap.replaceChildren(b, rest ? ` · ${rest}` : '');
+      cap.classList.remove('is-swap'); void cap.offsetWidth; cap.classList.add('is-swap');
     };
     let items = REEL, next = 0;
     const cards = Array.from({ length: SLOTS }, (_, i) => {
@@ -519,8 +526,25 @@
       reel.append(c);
       return c;
     });
-    const place = () => cards.forEach(c => { c.style.setProperty('--s', c.dataset.slot); c.classList.toggle('is-center', c.dataset.slot === '0'); });
+    const place = () => {
+      cards.forEach(c => {
+        const s = +c.dataset.slot;
+        c.style.setProperty('--s', s);
+        c.style.setProperty('--a', Math.abs(s));
+        c.classList.toggle('is-center', s === 0);
+        c.classList.toggle('is-hidden', Math.abs(s) === SLOTS >> 1);
+      });
+      caption();
+    };
     place();
+    // The fan is dealt in from a single stack, centre first, the way the start screen opens.
+    if (!reduced) {
+      for (const c of cards) {
+        const a = Math.abs(+c.dataset.slot);
+        c.animate([{ transform: 'translateY(60px) scale(.6)', opacity: 0, offset: 0 }, { opacity: 1, offset: .4 }, {}],
+          { duration: 750, delay: 80 + a * 110, easing: 'cubic-bezier(.34,1.5,.64,1)', fill: 'backwards', composite: 'replace' });
+      }
+    }
     requestAnimationFrame(() => el.classList.add('is-in'));
     // Every step each card moves one slot left; the one leaving on the left wraps to the far right with the next poster.
     const step = () => {
@@ -536,10 +560,10 @@
       }
       place();
     };
-    const timer = reduced ? 0 : setInterval(step, 900);
+    let timer = reduced ? 0 : setInterval(step, 1100);
     const steps = ['Reading your taste', 'Searching 10,720 titles', 'Checking what fits'];
     let k = 0;
-    const tick = setInterval(() => { k = (k + 1) % steps.length; swap(steps[k]); }, 1800);
+    const tick = setInterval(() => { k = (k + 1) % steps.length; swap(steps[k]); }, 2000);
     function swap(text) {
       msg.classList.remove('is-swap');
       void msg.offsetWidth;
@@ -550,18 +574,27 @@
       found(picks) {
         clearInterval(tick);
         const own = picks.filter(p => p.cover);
-        // The whole reel fades over to the visitor's picks (repeated to fill it when there are few).
+        // The posters flip over, centre first, and show the visitor's own picks (repeated when there are few).
         if (own.length) {
+          clearInterval(timer);
           items = own;
           next = 0;
-          reel.classList.add('is-swapping');
-          setTimeout(() => {
-            const order = [...cards].sort((x, y) => Math.abs(x.dataset.slot) - Math.abs(y.dataset.slot) || x.dataset.slot - y.dataset.slot);
-            for (const c of order) fill(c, items[next++ % items.length]);
-            reel.classList.remove('is-swapping');
-          }, 320);
+          const order = [...cards].sort((x, y) => Math.abs(x.dataset.slot) - Math.abs(y.dataset.slot) || x.dataset.slot - y.dataset.slot);
+          order.forEach((c, i) => {
+            const p = items[next++ % items.length];
+            if (reduced) { fill(c, p); return; }
+            setTimeout(() => {
+              c.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 200, easing: 'ease-in', composite: 'add' })
+                .finished.then(() => {
+                  fill(c, p);
+                  if (c.dataset.slot === '0') caption();
+                  c.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0)' }], { duration: 320, easing: 'cubic-bezier(.34,1.5,.64,1)', composite: 'add' });
+                });
+            }, i * 70);
+          });
+          if (!reduced) setTimeout(() => { timer = setInterval(step, 1400); }, order.length * 70 + 600);
         }
-        swap(picks.length ? `Found ${picks.length} you’ll love. Lining up your top 10` : 'Lining up your top 10');
+        swap(picks.length ? `Found ${picks.length} you’ll love` : 'Lining up your top 10');
         el.classList.add('is-found');
         return new Promise(r => setTimeout(r, reduced ? 600 : 3800));
       },

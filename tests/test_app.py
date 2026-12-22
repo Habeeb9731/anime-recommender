@@ -280,7 +280,9 @@ def start(bundle, monkeypatch) -> AppTest:
 
 def test_onboarding_starts_with_a_choice(start):
     text = page(start)
-    assert "How do you want to start?" in text and "Describe it" in text and "Step by step" in text
+    assert "How do you want to start?" in text
+    labels = {b.key: b.label for b in start.button}
+    assert labels["ob_mode_ai"] == "Describe it" and labels["ob_mode_manual"] == "or pick step by step"
     assert "Popular right now" not in text
     assert "None" not in text
 
@@ -292,11 +294,12 @@ def test_ai_onboarding_screen_has_the_text_box_mount(start):
     assert 'class="ai-ob-mount"' in text
 
 
-def test_ai_onboarding_goes_back_to_the_choice(start):
+def test_ai_onboarding_keeps_step_by_step_in_the_same_card(start):
     press(start, "ob_mode_ai")
-    assert not any(b.key == "ob_skip" for b in start.button)
-    press(start, "ob_back")
-    assert "How do you want to start?" in page(start)
+    keys = {b.key for b in start.button}
+    assert "ob_mode_ai" not in keys and "ob_skip" not in keys
+    press(start, "ob_mode_manual")
+    assert "What do you like to watch?" in page(start)
 
 
 def test_manual_first_step_can_go_back_to_the_choice(start):
