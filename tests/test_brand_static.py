@@ -36,3 +36,13 @@ def test_widget_files_exist_and_parse():
     js = (root / "ask.js").read_text()
     assert "/api/ask" in js and "</script" not in js
     assert "</style" not in (root / "ask.css").read_text()
+
+
+def test_intro_video_plays_over_the_splash():
+    out = brand_static.brand_html(PAGE, b"<svg/>")
+    assert out.count('id="brand-intro"') == 1
+    assert out.index('id="brand-splash"') < out.index('id="brand-intro"') < out.index("id='root'")
+    root = Path(__file__).resolve().parents[1] / "app" / "assets" / "intro"
+    for shape in brand_static.INTRO_VIDEOS:
+        assert f'"{shape}"' in out
+        assert (root / f"{shape}.mp4").stat().st_size > 100_000
